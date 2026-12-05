@@ -6,6 +6,10 @@ Play Torus Knots
 
 Demo http://r.tiye.me/Quatrefoil-GL/play-torus-knots/
 
+### Calcit 0.60.1 使用说明
+
+使用配对的正式 Calcit CLI 和 `@calcit/procs` 0.60.1（setup-calcit v1.5.2、caps 0.1.2）。源码与依赖版本无需改动；已通过 strict 校验与前端构建，本次未重新进行浏览器验收。
+
 ### Calcit 0.58.2 使用说明
 
 开发构建配套 Calcit 与 `@calcit/procs` 0.58.2，以及 Quatrefoil 0.3.13、Quaternion 0.2.32、Pointed Prompt 0.0.38 和 JS-FFI 0.2.31。升级后请重新安装依赖并生成 JS。
