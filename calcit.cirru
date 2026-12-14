@@ -26,18 +26,28 @@
                     :scale $ [] 1 1 1
                     :material $ {} (:kind :mesh-standard) (:opacity 0.9) (:transparent false) (:roughness 0.7) (:metalness 0.5) (:color 0x8f40dd)
                     :event $ {} $ :click
-                      fn (e d!)
+                      quatrefoil.schema/EventHandler :click $ fn (e d!)
+                        hint-fn $ Fn js-ffi.browser/EventHost quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                         element-request-fullscreen! $ .unwrap $ document-body
                   ; point-light $ {} (:color 0xffffff) (:intensity 2) (:distance 200)
                     :position $ [] 0 60 0
           :examples $ []
-          :schema $ quote $ Fn app.updater/KnotsState (-> quatrefoil.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn app.updater/KnotsState (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
         'comp-knots $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-knots (state)
             let
                 cursor app.updater/knots-cursor
               group ({})
-                tube $ {} (:points-fn knots-fn) (:factor state) (:radius 0.4) (:tubular-segments 2000) (:radial-segments 8)
+                tube $ {}
+                  :points-fn $ quatrefoil.schema/CurveFn :tube knots-tube-fn
+                  :factor $ {}
+                    :a $ :a state
+                    :b $ :b state
+                    :speed $ :speed state
+                    :r-speed $ :r-speed state
+                  :radius 0.4
+                  :tubular-segments 2000
+                  :radial-segments 8
                   :position $ [] 0 0 0
                   :rotation $ [] 0 0 0
                   :scale $ [] 1 1 1
@@ -49,10 +59,11 @@
                     :bound $ [] -40 40
                     :color 0xccaaff
                   fn (v1 d!)
-                    hint-fn $ Fn Number
-                      Fn (List Tag) app.updater/KnotsState $ -> Unit
-                      -> Unit
-                    d! cursor $ &struct:assoc state :a v1
+                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    d! cursor $ {} (:a v1)
+                      :b $ :b state
+                      :speed $ :speed state
+                      :r-speed $ :r-speed state
                 comp-value
                   {} (:speed 0.2) (:show-text? true) (:label |b)
                     :value $ :b state
@@ -60,10 +71,12 @@
                     :bound $ [] 0 80
                     :color 0xffaa99
                   fn (v1 d!)
-                    hint-fn $ Fn Number
-                      Fn (List Tag) app.updater/KnotsState $ -> Unit
-                      -> Unit
-                    d! cursor $ &struct:assoc state :b v1
+                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    d! cursor $ {}
+                      :a $ :a state
+                      :b v1
+                      :speed $ :speed state
+                      :r-speed $ :r-speed state
                 comp-value
                   {} (:speed 0.1) (:show-text? true) (:label |speed)
                     :value $ :speed state
@@ -71,10 +84,12 @@
                     :bound $ [] 0.1 60
                     :color 0x55ffaa
                   fn (v1 d!)
-                    hint-fn $ Fn Number
-                      Fn (List Tag) app.updater/KnotsState $ -> Unit
-                      -> Unit
-                    d! cursor $ &struct:assoc state :speed v1
+                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    d! cursor $ {}
+                      :a $ :a state
+                      :b $ :b state
+                      :speed v1
+                      :r-speed $ :r-speed state
                 comp-value
                   {} (:speed 0.1) (:show-text? true) (:label |r-speed)
                     :value $ :r-speed state
@@ -82,10 +97,12 @@
                     :bound $ [] 0.1 400
                     :color 0xffffaa
                   fn (v1 d!)
-                    hint-fn $ Fn Number
-                      Fn (List Tag) app.updater/KnotsState $ -> Unit
-                      -> Unit
-                    d! cursor $ &struct:assoc state :r-speed v1
+                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    d! cursor $ {}
+                      :a $ :a state
+                      :b $ :b state
+                      :speed $ :speed state
+                      :r-speed v1
                 text $ {}
                   :text $ str
                     .!toFixed (:a state) 3
@@ -104,7 +121,7 @@
                   :position $ [] 20 40 10
                 ambient-light $ {} $ :color 0xdddddd
           :examples $ []
-          :schema $ quote $ Fn app.updater/KnotsState (-> quatrefoil.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn app.updater/KnotsState (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
         'knots-fn $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn knots-fn (ratio factor)
             let
@@ -135,6 +152,26 @@
               assert= ([] -20 0 0 0)
                 knots-fn 0.37 $ app.updater/KnotsState :a 2 :b 20 :speed 0 :r-speed 0
             :tags $ #{} :geometry
+        'knots-tube-fn $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn knots-tube-fn (ratio raw-factor)
+            let
+                m $ match raw-factor
+                  (Map v) v
+                  _ $ raise "|Expected map factor for knots-tube-fn"
+                read-num $ fn (k fallback)
+                  hint-fn $ Fn Tag Number $ -> Number
+                  match (get m k)
+                    (:some v)
+                      match v
+                        (Number n) n
+                        _ fallback
+                    (:none) fallback
+                factor $ app.updater/KnotsState :a (read-num :a 1) :b (read-num :b 2) :speed (read-num :speed 1) :r-speed $ read-num :r-speed 1
+                pt $ knots-fn ratio factor
+              let[] (x y z s) pt $ [] x y z s
+          :examples $ []
+          :schema $ quote $ Fn Number quatrefoil.schema/PropValue
+            -> $ List Number
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.container
           :require
@@ -199,23 +236,23 @@
         'dispatch-state! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch-state! (cursor raw)
             reset! *store $ if (= cursor app.updater/knots-cursor)
-              if
-                if (bool? raw) raw $ not $ or (nil? raw)
-                  = (type-of raw) :unit
-                app.updater/read-state $ decode-map-as raw app.updater/KnotsPayload
-                , app.updater/default-state
+              match (try-decode-map-as raw app.updater/KnotsPayload)
+                (:ok payload) (app.updater/read-state payload)
+                (:err _) app.updater/default-state
               , @*store
             , &unit
           :examples $ []
           :schema $ quote $ Fn (List Tag) Raw (-> Unit) (:generics Raw) (:features :state) (:open :decode)
         'main! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn main! () (calcit.js/load-console-formatter!) (inject-tree-methods)
+          :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
+            (js-cast inject_tree_methods (Fn (-> Unit)))
             set-perspective-camera! $ {} (:fov 40) (:near 0.1) (:far 100)
               :position $ [] 0 0 8
               :aspect $ / (viewport-width) (viewport-height)
             let
                 canvas-el $ .unwrap $ query-selector |canvas
-              init-renderer! canvas-el $ {} $ :background 0x110022
+              init-renderer! (js-ffi.contract/expect-object |canvas canvas-el)
+                {} $ :background 0x110022
             render-app!
             add-watch! *store :changes $ fn (store prev) (render-app!)
             calcit.js/set! js/window.onkeydown handle-key-event
@@ -234,14 +271,17 @@
           :schema $ quote $ Fn (-> Bool) (:features :js-ffi)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (js-present? build-errors) (hud! |error build-errors)
-              do (hud! |ok~ nil) (clear-cache!)
-                when (mobile?) (clear-control-loop!) (handle-control-events)
-                remove-watch! *store :changes
-                add-watch! *store :changes $ fn (store prev) (render-app!)
-                render-app!
-                calcit.js/set! js/window.onkeydown handle-key-event
-                println "|Code updated."
+            let
+                show! $ js-cast hud! $ Fn String (JsNullish String) (-> Unit)
+              if (js-present? build-errors)
+                show! |error $ str build-errors
+                do (show! |ok~ nil) (clear-cache!)
+                  when (mobile?) (clear-control-loop!) (handle-control-events)
+                  remove-watch! *store :changes
+                  add-watch! *store :changes $ fn (store prev) (render-app!)
+                  render-app!
+                  calcit.js/set! js/window.onkeydown handle-key-event
+                  println "|Code updated."
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -262,7 +302,7 @@
             |./calcit.build-errors :default build-errors
             quatrefoil.dsl.object3d-dom :refer $ set-perspective-camera!
             js-ffi.browser :refer $ viewport-width viewport-height query-selector
-            |@quatrefoil/utils :refer $ inject-tree-methods
+            |@quatrefoil/utils :refer $ inject_tree_methods
     'app.updater $ %{} 'FileEntry
       :defs $ {}
         'KnotsPayload $ %{} 'CodeEntry
