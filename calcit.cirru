@@ -254,7 +254,6 @@
               init-renderer! (js-ffi.contract/expect-object |canvas canvas-el)
                 {} $ :background 0x110022
             render-app!
-            add-watch! *store :changes $ fn (store prev) (render-app!)
             calcit.js/set! js/window.onkeydown handle-key-event
             render-control!
             handle-control-events
@@ -277,8 +276,6 @@
                 show! |error $ str build-errors
                 do (show! |ok~ nil) (clear-cache!)
                   when (mobile?) (clear-control-loop!) (handle-control-events)
-                  remove-watch! *store :changes
-                  add-watch! *store :changes $ fn (store prev) (render-app!)
                   render-app!
                   calcit.js/set! js/window.onkeydown handle-key-event
                   println "|Code updated."
@@ -287,7 +284,8 @@
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'render-app! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-app! () (; println "|Render app:")
-            render-canvas! (comp-container @*store) dispatch!
+            render-canvas! (comp-container @*store)
+              fn (op payload) (hint-fn quatrefoil.schema/DispatchFn) (dispatch! op payload) (render-app!)
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
       :ns $ %{} 'NsEntry (:doc |)
