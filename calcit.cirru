@@ -222,7 +222,7 @@
               assert= expected @*store
               dispatch! :states $ [] ([] :other) |unused
               assert= expected @*store
-              dispatch! :states $ [] cursor nil
+              dispatch! :states $ [] cursor None
               assert= app.updater/default-state @*store
               dispatch! cursor expected
               assert= expected @*store
