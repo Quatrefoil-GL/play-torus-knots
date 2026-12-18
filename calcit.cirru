@@ -27,7 +27,7 @@
                     :material $ {} (:kind :mesh-standard) (:opacity 0.9) (:transparent false) (:roughness 0.7) (:metalness 0.5) (:color 0x8f40dd)
                     :event $ {} $ :click
                       quatrefoil.schema/EventHandler :click $ fn (e d!)
-                        hint-fn $ Fn js-ffi.browser/EventHost quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                        fn-type $ Fn js-ffi.browser/EventHost quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                         element-request-fullscreen! $ .unwrap $ document-body
                   ; point-light $ {} (:color 0xffffff) (:intensity 2) (:distance 200)
                     :position $ [] 0 60 0
@@ -59,7 +59,7 @@
                     :bound $ [] -40 40
                     :color 0xccaaff
                   fn (v1 d!)
-                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    fn-type $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                     d! cursor $ {} (:a v1)
                       :b $ :b state
                       :speed $ :speed state
@@ -71,7 +71,7 @@
                     :bound $ [] 0 80
                     :color 0xffaa99
                   fn (v1 d!)
-                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    fn-type $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                     d! cursor $ {}
                       :a $ :a state
                       :b v1
@@ -84,7 +84,7 @@
                     :bound $ [] 0.1 60
                     :color 0x55ffaa
                   fn (v1 d!)
-                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    fn-type $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                     d! cursor $ {}
                       :a $ :a state
                       :b $ :b state
@@ -97,7 +97,7 @@
                     :bound $ [] 0.1 400
                     :color 0xffffaa
                   fn (v1 d!)
-                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    fn-type $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                     d! cursor $ {}
                       :a $ :a state
                       :b $ :b state
@@ -159,7 +159,7 @@
                   (Map v) v
                   _ $ raise "|Expected map factor for knots-tube-fn"
                 read-num $ fn (k fallback)
-                  hint-fn $ Fn Tag Number $ -> Number
+                  fn-type $ Fn Tag Number $ -> Number
                   match (get m k)
                     (:some v)
                       match v
@@ -285,7 +285,7 @@
         'render-app! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-app! () (; println "|Render app:")
             render-canvas! (comp-container @*store)
-              fn (op payload) (hint-fn quatrefoil.schema/DispatchFn) (dispatch! op payload) (render-app!)
+              fn (op payload) (fn-type quatrefoil.schema/DispatchFn) (dispatch! op payload) (render-app!)
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
       :ns $ %{} 'NsEntry (:doc |)
