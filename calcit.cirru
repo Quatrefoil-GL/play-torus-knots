@@ -3,14 +3,12 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :native) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :native) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |touch-control/ |pointed-prompt/ |quatrefoil/ |quaternion/ |js-ffi/
-      :type-slots $ {}
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (store)
             let
                 scaled 0.02
@@ -31,9 +29,8 @@
                         element-request-fullscreen! $ .unwrap $ document-body
                   ; point-light $ {} (:color 0xffffff) (:intensity 2) (:distance 200)
                     :position $ [] 0 60 0
-          :examples $ []
           :schema $ quote $ Fn app.updater/KnotsState (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-        'comp-knots $ %{} 'CodeEntry (:doc |)
+        'comp-knots $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-knots (state)
             let
                 cursor app.updater/knots-cursor
@@ -120,9 +117,8 @@
                 point-light $ {} (:color 0xffffff) (:intensity 1) (:distance 200)
                   :position $ [] 20 40 10
                 ambient-light $ {} $ :color 0xdddddd
-          :examples $ []
           :schema $ quote $ Fn app.updater/KnotsState (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-        'knots-fn $ %{} 'CodeEntry (:doc |)
+        'knots-fn $ %{} 'CodeEntry
           :code $ quote $ defn knots-fn (ratio factor)
             let
                 a $ :a factor
@@ -143,7 +139,6 @@
                     , point
                   quaternion (sin t2) 0 0 $ negate $ cos t2
                 (:quaternion s x y z) ([] x y z s)
-          :examples $ []
           :schema $ quote $ Fn Number app.updater/KnotsState
             -> $ Tuple Number Number Number Number
           :tests $ [] $ %{} 'TestEntry (:name |curve-list-contract)
@@ -152,7 +147,7 @@
               assert= ([] -20 0 0 0)
                 knots-fn 0.37 $ app.updater/KnotsState :a 2 :b 20 :speed 0 :r-speed 0
             :tags $ #{} :geometry
-        'knots-tube-fn $ %{} 'CodeEntry (:doc |)
+        'knots-tube-fn $ %{} 'CodeEntry
           :code $ quote $ defn knots-tube-fn (ratio raw-factor)
             let
                 m $ match raw-factor
@@ -169,32 +164,28 @@
                 factor $ app.updater/KnotsState :a (read-num :a 1) :b (read-num :b 2) :speed (read-num :speed 1) :r-speed $ read-num :r-speed 1
                 pt $ knots-fn ratio factor
               let[] (x y z s) pt $ [] x y z s
-          :examples $ []
           :schema $ quote $ Fn Number quatrefoil.schema/PropValue
             -> $ List Number
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require
-            quatrefoil.alias :refer $ group box sphere point-light ambient-light perspective-camera scene text tube
-            quatrefoil.core :refer $ defcomp
-            quatrefoil.comp.control :refer $ comp-value
-            quaternion.core :refer $ &v+ &q* quaternion
-            js-ffi.browser :refer $ document-body element-request-fullscreen!
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require
+          quatrefoil.alias :refer $ group box sphere point-light ambient-light perspective-camera scene text tube
+          quatrefoil.core :refer $ defcomp
+          quatrefoil.comp.control :refer $ comp-value
+          quaternion.core :refer $ &v+ &q* quaternion
+          js-ffi.browser :refer $ document-body element-request-fullscreen!
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*store $ %{} 'CodeEntry (:doc |)
+        '*store $ %{} 'CodeEntry
           :code $ quote $ defref *store app.updater/default-state
-          :examples $ []
           :schema $ quote $ Ref app.updater/KnotsState
-        'MobileDetectHost $ %{} 'CodeEntry (:doc |)
+        'MobileDetectHost $ %{} 'CodeEntry
           :code $ quote $ deftrait MobileDetectHost
             .mobile? $ Fn app.main/MobileDetectHost $ -> (JsNullish String)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :mobile? |mobile
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op payload)
             if (list? op)
               dispatch-state!
@@ -210,7 +201,6 @@
                     .unwrap $ nth payload 1
                   raise "|Expected a state dispatch list"
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Op Payload (-> Unit) (:generics Op Payload) (:features :state) (:open :decode)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-legacy-state-dispatch)
             :code $ quote $ let
@@ -233,7 +223,7 @@
               dispatch! :states $ [] cursor false
               assert= app.updater/default-state @*store
               reset! *store previous
-        'dispatch-state! $ %{} 'CodeEntry (:doc |)
+        'dispatch-state! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch-state! (cursor raw)
             reset! *store $ if (= cursor app.updater/knots-cursor)
               match (try-decode-map-as raw app.updater/KnotsPayload)
@@ -241,9 +231,8 @@
                 (:err _) app.updater/default-state
               , @*store
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (List Tag) Raw (-> Unit) (:generics Raw) (:features :state) (:open :decode)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
             (js-cast inject_tree_methods (Fn (-> Unit)))
             set-perspective-camera! $ {} (:fov 40) (:near 0.1) (:far 100)
@@ -259,16 +248,14 @@
             handle-control-events
             init-controls!
             println "|App started!"
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mobile? $ %{} 'CodeEntry (:doc |)
+        'mobile? $ %{} 'CodeEntry
           :code $ quote $ defn mobile? ()
             let
                 detector $ js-cast (calcit.js/new mobile-detect js/window.navigator.userAgent) 'app.main/MobileDetectHost
               js-present? $ detector .mobile?
-          :examples $ []
           :schema $ quote $ Fn (-> Bool) (:features :js-ffi)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             let
                 show! $ js-cast hud! $ Fn String (JsNullish String) (-> Unit)
@@ -280,48 +267,41 @@
                   calcit.js/set! js/window.onkeydown handle-key-event
                   println "|Code updated."
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! () (; println "|Render app:")
             render-canvas! (comp-container @*store)
               fn (op payload) (fn-type quatrefoil.schema/DispatchFn) (dispatch! op payload) (render-app!)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require
-            quatrefoil.core :refer $ render-canvas! init-controls! *global-tree clear-cache! init-renderer! handle-key-event handle-control-events
-            app.comp.container :refer $ comp-container
-            |three :as THREE
-            touch-control.core :refer $ render-control! control-states start-control-loop! clear-control-loop!
-            |mobile-detect :default mobile-detect
-            |bottom-tip :default hud!
-            |./calcit.build-errors :default build-errors
-            quatrefoil.dsl.object3d-dom :refer $ set-perspective-camera!
-            js-ffi.browser :refer $ viewport-width viewport-height query-selector
-            |@quatrefoil/utils :refer $ inject_tree_methods
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require
+          quatrefoil.core :refer $ render-canvas! init-controls! *global-tree clear-cache! init-renderer! handle-key-event handle-control-events
+          app.comp.container :refer $ comp-container
+          |three :as THREE
+          touch-control.core :refer $ render-control! control-states start-control-loop! clear-control-loop!
+          |mobile-detect :default mobile-detect
+          |bottom-tip :default hud!
+          |./calcit.build-errors :default build-errors
+          quatrefoil.dsl.object3d-dom :refer $ set-perspective-camera!
+          js-ffi.browser :refer $ viewport-width viewport-height query-selector
+          |@quatrefoil/utils :refer $ inject_tree_methods
     'app.updater $ %{} 'FileEntry
       :defs $ {}
         'KnotsPayload $ %{} 'CodeEntry
           :doc "|Current curve parameters or the legacy numeric Map."
           :code $ quote $ defunion KnotsPayload KnotsState (Map Tag Number)
-          :examples $ []
           :schema $ quote UnionDef
-        'KnotsState $ %{} 'CodeEntry (:doc |)
+        'KnotsState $ %{} 'CodeEntry
           :code $ quote $ defstruct KnotsState (:a Number) (:b Number) (:speed Number) (:r-speed Number)
-          :examples $ []
           :schema $ quote StructDef
-        'default-state $ %{} 'CodeEntry (:doc |)
+        'default-state $ %{} 'CodeEntry
           :code $ quote $ def default-state
             KnotsState :a 2 :b 20 :speed 10 :r-speed 4
-          :examples $ []
           :schema $ quote KnotsState
-        'knots-cursor $ %{} 'CodeEntry (:doc |)
+        'knots-cursor $ %{} 'CodeEntry
           :code $ quote $ def knots-cursor ([] :knots)
-          :examples $ []
           :schema $ quote $ List Tag
-        'read-state $ %{} 'CodeEntry (:doc |)
+        'read-state $ %{} 'CodeEntry
           :code $ quote $ defn read-state (state)
             match state
               (Map fields)
@@ -333,7 +313,6 @@
                       .unwrap $ get fields :speed
                       , :r-speed $ .unwrap $ get fields :r-speed
               (KnotsState checked) checked
-          :examples $ []
           :schema $ quote $ Fn KnotsPayload (-> KnotsState)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater
